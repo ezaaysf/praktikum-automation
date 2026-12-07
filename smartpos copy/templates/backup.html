@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="fw-bold mb-1">Backup Database</h2>
+        <p class="text-muted mb-0">Buat salinan database SQLite yang konsisten menggunakan API resmi <code>sqlite3.Connection.backup()</code>.</p>
+    </div>
+    <form method="post" action="{{ url_for('backup_create') }}">
+        <button type="submit" class="btn btn-brand">
+            <i class="bi bi-database-add me-1"></i> Buat Backup Sekarang
+        </button>
+    </form>
+</div>
+
+<div class="alert alert-light border d-flex align-items-start gap-2 mb-3">
+    <i class="bi bi-shield-check text-success fs-5"></i>
+    <div class="small">
+        <strong>Mengapa memakai <code>Connection.backup()</code>?</strong>
+        Berbeda dengan menyalin file biasa saat database sedang aktif (yang berisiko menghasilkan salinan korup atau transaksi setengah tertulis),
+        metode <code>sqlite3.Connection.backup()</code> menyalin halaman database secara aman dan konsisten.
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Daftar File Backup Tersimpan</span>
+        <span class="badge badge-soft-secondary">{{ files|length }} file</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Nama File</th>
+                    <th>Waktu Dibuat</th>
+                    <th class="text-end">Ukuran</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in files %}
+                    <tr>
+                        <td><code class="fw-semibold text-dark">{{ f.name }}</code></td>
+                        <td>{{ f.stat().st_mtime|format_timestamp }}</td>
+                        <td class="text-end">{{ (f.stat().st_size / 1024)|round(1) }} KB</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-brand" href="{{ url_for('backup_download', filename=f.name) }}">
+                                <i class="bi bi-download me-1"></i> Unduh
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <i class="bi bi-database"></i>
+                                <div class="fw-semibold">Belum ada file backup</div>
+                                <small>Klik tombol "Buat Backup Sekarang" untuk membuat salinan database pertama.</small>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

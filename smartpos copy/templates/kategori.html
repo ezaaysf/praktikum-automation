@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <h2 class="fw-bold mb-1">Kategori Produk</h2>
+    <p class="text-muted mb-0">Kelompokkan produk agar mudah dicari saat transaksi kasir maupun pelaporan.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-plus-circle text-success me-2"></i>Tambah Kategori Baru</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('kategori_tambah') }}">
+                    <label class="form-label fw-semibold" for="nama_kategori_baru">Nama Kategori</label>
+                    <input id="nama_kategori_baru"
+                           name="nama_kategori"
+                           class="form-control mb-3"
+                           placeholder="Contoh: Camilan Sehat"
+                           minlength="2"
+                           maxlength="60"
+                           required>
+                    <button type="submit" class="btn btn-brand w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Tambah Kategori
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Daftar Kategori</span>
+                <span class="badge badge-soft-secondary">{{ categories|length }} kategori</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nama Kategori</th>
+                            <th class="text-center">Jumlah Produk</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in categories %}
+                            <tr>
+                                <td>
+                                    <form class="d-flex gap-2" method="post" action="{{ url_for('kategori_edit', category_id=c.id) }}">
+                                        <input name="nama_kategori"
+                                               class="form-control form-control-sm"
+                                               value="{{ c.nama_kategori }}"
+                                               minlength="2"
+                                               maxlength="60"
+                                               required>
+                                        <button type="submit" class="btn btn-sm btn-outline-brand text-nowrap">Simpan</button>
+                                    </form>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge badge-soft-secondary">{{ c.jumlah_produk }} produk</span>
+                                </td>
+                                <td class="text-end">
+                                    <form method="post" action="{{ url_for('kategori_hapus', category_id=c.id) }}"
+                                          onsubmit="return confirm('Hapus kategori {{ c.nama_kategori }}?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Hapus
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="3">
+                                    <div class="empty-state">
+                                        <i class="bi bi-tags"></i>
+                                        <div class="fw-semibold">Belum ada kategori</div>
+                                        <small>Tambahkan kategori pertama melalui formulir di samping.</small>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

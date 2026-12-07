@@ -1,0 +1,431 @@
+/* ============================================================
+   SmartPOS Nusantara — Identitas Visual "Emerald & Warm Slate"
+   ============================================================ */
+:root {
+    --brand-900: #0b3b24;
+    --brand-800: #0f5132;
+    --brand-700: #146c43;
+    --brand-600: #198754;
+    --brand-100: #e8f5ee;
+    --accent-500: #d97706;
+    --accent-100: #fef3c7;
+    --surface-bg: #f4f7f5;
+    --surface-card: #ffffff;
+    --border-soft: #e2ebe6;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--surface-bg);
+    color: var(--text-main);
+    font-size: 0.94rem;
+}
+
+/* Sidebar Navigasi */
+.sidebar {
+    width: 260px;
+    min-width: 260px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, var(--brand-900) 0%, var(--brand-800) 100%);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+}
+
+.brand-box {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: #fbbf24;
+    flex-shrink: 0;
+}
+
+.sidebar .nav-section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.5);
+    padding: 0.75rem 0.75rem 0.25rem;
+    font-weight: 700;
+}
+
+.sidebar .nav-link {
+    color: rgba(255, 255, 255, 0.82);
+    border-radius: 10px;
+    padding: 0.62rem 0.85rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transition: background-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.sidebar .nav-link i {
+    font-size: 1.05rem;
+    opacity: 0.9;
+}
+
+.sidebar .nav-link:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.sidebar .nav-link.active {
+    background: #ffffff;
+    color: var(--brand-800);
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.sidebar .nav-link.active i {
+    color: var(--brand-700);
+}
+
+/* Topbar */
+.topbar {
+    background: var(--surface-card);
+    border-bottom: 1px solid var(--border-soft);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+/* Kartu & KPI */
+.card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(15, 81, 50, 0.045);
+}
+
+.card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 0.95rem 1.25rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.kpi-card {
+    padding: 1.2rem 1.25rem;
+    position: relative;
+    overflow: hidden;
+    border-left: 4px solid var(--brand-600);
+}
+
+.kpi-card.kpi-amber {
+    border-left-color: var(--accent-500);
+}
+
+.kpi-card.kpi-teal {
+    border-left-color: #0d9488;
+}
+
+.kpi-card.kpi-slate {
+    border-left-color: #475569;
+}
+
+.kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    background: var(--brand-100);
+    color: var(--brand-700);
+}
+
+.kpi-card.kpi-amber .kpi-icon {
+    background: var(--accent-100);
+    color: var(--accent-500);
+}
+
+.kpi-card.kpi-teal .kpi-icon {
+    background: #ccfbf1;
+    color: #0f766e;
+}
+
+.kpi-card.kpi-slate .kpi-icon {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.kpi-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0.25rem 0 0;
+    line-height: 1.2;
+}
+
+/* Tombol Brand */
+.btn-brand {
+    background-color: var(--brand-700);
+    border-color: var(--brand-700);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-brand:hover,
+.btn-brand:focus {
+    background-color: var(--brand-800);
+    border-color: var(--brand-800);
+    color: #ffffff;
+}
+
+.btn-outline-brand {
+    border-color: var(--brand-700);
+    color: var(--brand-700);
+    font-weight: 600;
+}
+
+.btn-outline-brand:hover {
+    background-color: var(--brand-700);
+    color: #ffffff;
+}
+
+/* Tabel Responsif & Rapi */
+.table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.table thead th {
+    font-size: 0.76rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background-color: #f8faf9;
+    border-bottom: 1px solid var(--border-soft);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.table tbody tr:hover {
+    background-color: #f9fcfa;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: 2.5rem 1.25rem;
+    color: var(--text-muted);
+}
+
+.empty-state i {
+    font-size: 2.2rem;
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 0.6rem;
+}
+
+/* Grafik Batang Pendapatan (Pure CSS) */
+.revenue-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    min-height: 190px;
+    padding: 1rem 0.5rem 0.25rem;
+}
+
+.revenue-bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 60px;
+}
+
+.revenue-bar-track {
+    width: 100%;
+    max-width: 48px;
+    height: 135px;
+    background: var(--brand-100);
+    border-radius: 10px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.revenue-bar-fill {
+    width: 100%;
+    background: linear-gradient(180deg, var(--brand-600) 0%, var(--brand-800) 100%);
+    border-radius: 8px 8px 0 0;
+    min-height: 6px;
+    transition: height 0.3s ease;
+}
+
+.revenue-bar-amount {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--brand-800);
+    text-align: center;
+}
+
+.revenue-bar-date {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+/* Kasir Product Choice & Keranjang */
+.product-choice {
+    background: #ffffff;
+    border: 1.5px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    height: 100%;
+}
+
+.product-choice:hover {
+    border-color: var(--brand-600);
+    background: #f2fbf6;
+    box-shadow: 0 4px 12px rgba(20, 108, 67, 0.1);
+    transform: translateY(-1px);
+}
+
+.product-choice.in-cart {
+    border-color: var(--brand-700);
+    background: var(--brand-100);
+}
+
+.cart-line {
+    border-bottom: 1px dashed var(--border-soft);
+    padding: 0.65rem 0;
+}
+
+.cart-line:last-child {
+    border-bottom: 0;
+}
+
+.qty-control .btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.summary-box {
+    background: #f8faf9;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+}
+
+/* Badge Status */
+.badge-soft-success {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: 700;
+}
+
+.badge-soft-danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+    font-weight: 700;
+}
+
+.badge-soft-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+    font-weight: 700;
+}
+
+.badge-soft-secondary {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+}
+
+/* Struk & Laporan Cetak */
+.receipt-card {
+    max-width: 780px;
+    margin: 0 auto;
+}
+
+.receipt-divider {
+    border-top: 2px dashed #cbd5e1;
+    margin: 1rem 0;
+}
+
+/* Responsif Layar Kecil */
+@media (max-width: 991.98px) {
+    #layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+        min-width: 100%;
+        min-height: auto;
+        position: relative;
+    }
+
+    .sidebar .nav {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+    }
+
+    .sidebar .nav-section-label {
+        display: none;
+    }
+}
+
+/* Mode Cetak (Struk & Laporan) */
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 12px;
+    }
+
+    .sidebar,
+    .topbar,
+    .no-print,
+    .alert {
+        display: none !important;
+    }
+
+    #layout {
+        display: block !important;
+    }
+
+    .container-fluid {
+        padding: 0 !important;
+    }
+
+    .card {
+        border: 1px solid #d1d5db !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+    }
+
+    .receipt-card {
+        max-width: 100% !important;
+    }
+}

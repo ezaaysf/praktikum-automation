@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="fw-bold mb-1">Kasir / Point of Sale</h2>
+        <p class="text-muted mb-0">Pilih produk, atur jumlah atau diskon, lalu selesaikan pembayaran.</p>
+    </div>
+    <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('transaksi') }}">
+        <i class="bi bi-receipt me-1"></i> Lihat Riwayat
+    </a>
+</div>
+
+<form method="post" action="{{ url_for('checkout') }}" id="checkout-form">
+    <input type="hidden" name="items" id="cart-data">
+
+    <div class="row g-4">
+        <!-- Daftar Produk Kasir -->
+        <div class="col-lg-7">
+            <div class="card">
+                <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <span><i class="bi bi-grid-fill text-success me-2"></i>Katalog Produk Tersedia</span>
+                    <span class="badge badge-soft-secondary">{{ products|length }} produk siap jual</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-7">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="cashier-search" class="form-control" placeholder="Cari nama, kode, atau merek produk...">
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <select id="cashier-category-filter" class="form-select">
+                                <option value="">Semua Kategori</option>
+                                {% for c in categories %}
+                                    <option value="{{ c.id }}">{{ c.nama_kategori }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    {% if products %}
+                        <div class="row g-2" id="cashier-product-grid">
+                            {% for p in products %}
+                                <div class="col-sm-6 cashier-product-col"
+                                     data-category="{{ p.kategori_id }}"
+                                     data-search="{{ p.kode_produk }} {{ p.nama_produk }} {{ p.merek }} {{ p.nama_kategori }}">
+                                    <button type="button"
+                                            class="product-choice text-start w-100"
+                                            data-id="{{ p.id }}"
+                                            data-name="{{ p.nama_produk }}"
+                                            data-price="{{ p.harga }}"
+                                            data-stock="{{ p.stok }}">
+                                        <div class="d-flex justify-content-between align-items-start gap-2">
+                                            <div>
+                                                <div class="fw-bold text-dark">{{ p.nama_produk }}</div>
+                                                <small class="text-muted d-block">{{ p.kode_produk }} · {{ p.merek }}</small>
+                                            </div>
+                                            <span class="badge badge-soft-success in-cart-badge d-none">0</span>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center mt-2 pt-1 border-top">
+                                            <span class="fw-bold text-success">{{ p.harga|rupiah }}</span>
+                                            <span class="badge {{ 'badge-soft-warning' if p.stok <= store.batas_stok_rendah else 'badge-soft-secondary' }}">
+                                                Stok: {{ p.stok }}
+                                            </span>
+                                        </div>
+                                    </button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <div id="cashier-empty-filter" class="empty-state d-none">
+                            <i class="bi bi-search"></i>
+                            <div class="fw-semibold">Produk tidak cocok dengan pencarian</div>
+                            <small>Coba kata kunci atau kategori lain.</small>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-box2"></i>
+                            <div class="fw-semibold">Tidak ada produk dengan stok tersedia</div>
+                            <small>Tambahkan stok terlebih dahulu melalui menu Produk atau Mutasi Stok.</small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Keranjang & Pembayaran -->
+        <div class="col-lg-5">
+            <div class="card sticky-top" style="top: 84px; z-index: 10;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-bag-check-fill text-success me-2"></i>Keranjang Belanja</span>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="clear-cart-btn">
+                        <i class="bi bi-trash me-1"></i> Kosongkan
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="cart-items" class="mb-3" style="max-height: 260px; overflow-y: auto;"></div>
+
+                    <!-- Diskon Transaksi (divalidasi ulang di backend) -->
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small mb-1" for="diskon-nilai">Diskon Transaksi (Opsional)</label>
+                        <div class="input-group input-group-sm">
+                            <select name="diskon_tipe" id="diskon-tipe" class="form-select" style="max-width: 125px;">
+                                <option value="NOMINAL">Rupiah (Rp)</option>
+                                <option value="PERSEN">Persen (%)</option>
+                            </select>
+                            <input type="number" min="0" value="0" name="diskon_nilai" id="diskon-nilai" class="form-control" placeholder="0">
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan Harga -->
+                    <div class="summary-box mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Subtotal Awal</span>
+                            <span id="cart-subtotal">Rp0</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-success mb-2">
+                            <span>Potongan Diskon</span>
+                            <span id="cart-discount-preview">- Rp0</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold">Total Bayar</span>
+                            <span class="fs-4 fw-bold text-success" id="cart-total">Rp0</span>
+                        </div>
+                    </div>
+
+                    <!-- Input Jumlah Bayar -->
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold" for="payment">Jumlah Bayar (Rp)</label>
+                        <input type="number" min="0" name="jumlah_bayar" id="payment" class="form-control form-control-lg" placeholder="Masukkan nominal uang..." required>
+                    </div>
+
+                    <!-- Tombol Nominal Cepat -->
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        <button type="button" class="btn btn-sm btn-outline-success" id="exact-cash-btn">Uang Pas</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-amount="10000">+10rb</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-amount="20000">+20rb</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-amount="50000">+50rb</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary quick-cash-btn" data-amount="100000">+100rb</button>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3 px-1">
+                        <span class="text-muted small">Estimasi Kembalian</span>
+                        <span id="cart-change" class="fw-bold text-muted">Rp0</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-brand btn-lg w-100">
+                        <i class="bi bi-check2-circle me-1"></i> Simpan Transaksi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

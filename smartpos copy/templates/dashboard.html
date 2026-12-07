@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Dashboard Ringkasan</h2>
+        <p class="text-muted mb-0">Pantau performa penjualan, produk terlaris, dan kondisi stok {{ store.nama_toko }}.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-brand" href="{{ url_for('stok_laporan') }}">
+            <i class="bi bi-arrow-left-right me-1"></i> Mutasi Stok
+        </a>
+        <a class="btn btn-brand" href="{{ url_for('kasir') }}">
+            <i class="bi bi-cart-plus me-1"></i> Mulai Transaksi
+        </a>
+    </div>
+</div>
+
+<!-- Kartu Metrik Utama -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted fw-semibold">Total Jenis Produk</small>
+                    <div class="kpi-value">{{ stats.total_produk }}</div>
+                    <small class="text-muted">Aset: {{ stats.nilai_inventori|rupiah }}</small>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-box-seam"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-teal h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted fw-semibold">Total Unit Stok</small>
+                    <div class="kpi-value">{{ stats.total_stok }}</div>
+                    <small class="text-muted">Batas rendah: &le; {{ store.batas_stok_rendah }}</small>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-stack"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-slate h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted fw-semibold">Transaksi Hari Ini</small>
+                    <div class="kpi-value">{{ today_stats.jumlah }}</div>
+                    <small class="text-muted">Status selesai</small>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-receipt"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card kpi-amber h-100">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted fw-semibold">Pendapatan Hari Ini</small>
+                    <div class="kpi-value">{{ today_stats.pendapatan|rupiah }}</div>
+                    <small class="text-muted">Diskon: {{ today_stats.total_diskon|rupiah }}</small>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-cash-stack"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analitik: Grafik Pendapatan per Tanggal & 5 Produk Terlaris -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-bar-chart-line-fill text-success me-2"></i>Pendapatan Berdasarkan Tanggal</span>
+                <span class="badge badge-soft-secondary">7 Hari Aktif Terakhir</span>
+            </div>
+            <div class="card-body">
+                {% if daily_revenue %}
+                    <div class="revenue-chart mb-3">
+                        {% for item in daily_revenue %}
+                            <div class="revenue-bar-col">
+                                <div class="revenue-bar-amount">{{ item.pendapatan|rupiah }}</div>
+                                <div class="revenue-bar-track" title="{{ item.tanggal }}: {{ item.pendapatan|rupiah }} ({{ item.jumlah_transaksi }} transaksi)">
+                                    <div class="revenue-bar-fill" style="height: {{ item.persen }}%;"></div>
+                                </div>
+                                <div class="revenue-bar-date">{{ item.tanggal[5:] }}</div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <th class="text-center">Transaksi</th>
+                                    <th class="text-end">Total Pendapatan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in daily_revenue|reverse %}
+                                    <tr>
+                                        <td>{{ item.tanggal }}</td>
+                                        <td class="text-center">{{ item.jumlah_transaksi }}</td>
+                                        <td class="text-end fw-semibold">{{ item.pendapatan|rupiah }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-bar-chart"></i>
+                        <div class="fw-semibold">Belum ada data pendapatan</div>
+                        <small>Lakukan transaksi di menu Kasir untuk melihat ringkasan harian.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-trophy-fill text-warning me-2"></i>Lima Produk Terlaris</span>
+                <span class="badge badge-soft-success">Top 5</span>
+            </div>
+            <div class="card-body p-0">
+                {% if top_products %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Produk</th>
+                                    <th class="text-center">Terjual</th>
+                                    <th class="text-end">Omzet</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tp in top_products %}
+                                    <tr>
+                                        <td>
+                                            <span class="badge rounded-pill {{ 'bg-warning text-dark' if loop.index == 1 else 'bg-light text-dark border' }}">
+                                                {{ loop.index }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <div class="fw-semibold">{{ tp.nama_produk }}</div>
+                                            <small class="text-muted">{{ tp.kode_produk }} · {{ tp.nama_kategori }}</small>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge badge-soft-success">{{ tp.total_terjual }} pcs</span>
+                                        </td>
+                                        <td class="text-end fw-semibold">{{ tp.total_omzet|rupiah }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="bi bi-award"></i>
+                        <div class="fw-semibold">Belum ada produk terjual</div>
+                        <small>Peringkat produk terlaris otomatis muncul setelah ada transaksi.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stok Rendah & Lima Transaksi Terakhir -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-exclamation-triangle-fill text-danger me-2"></i>Stok Rendah (&le; {{ store.batas_stok_rendah }})</span>
+                <a class="small text-decoration-none fw-semibold" href="{{ url_for('produk', stok_rendah='on') }}">Lihat semua</a>
+            </div>
+            <div class="card-body p-0">
+                {% if low_stock %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <tbody>
+                                {% for p in low_stock %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ p.nama_produk }}</div>
+                                            <small class="text-muted">{{ p.kode_produk }} · {{ p.nama_kategori }}</small>
+                                        </td>
+                                        <td class="text-end">
+                                            <span class="badge badge-soft-danger">Sisa {{ p.stok }}</span>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-check2-circle text-success"></i>
+                        <div class="fw-semibold">Semua stok aman</div>
+                        <small>Tidak ada produk yang berada di bawah batas stok rendah.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-clock-history text-primary me-2"></i>Lima Transaksi Terakhir</span>
+                <a class="small text-decoration-none fw-semibold" href="{{ url_for('transaksi') }}">Lihat riwayat</a>
+            </div>
+            <div class="card-body p-0">
+                {% if latest %}
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Kode &amp; Waktu</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in latest %}
+                                    <tr>
+                                        <td>
+                                            <a class="fw-semibold text-decoration-none" href="{{ url_for('transaksi_detail', transaction_id=t.id) }}">
+                                                {{ t.kode_transaksi }}
+                                            </a>
+                                            <small class="d-block text-muted">{{ t.tanggal_transaksi }}</small>
+                                        </td>
+                                        <td>
+                                            {% if t.status == 'SELESAI' %}
+                                                <span class="badge badge-soft-success">Selesai</span>
+                                            {% else %}
+                                                <span class="badge badge-soft-danger">Dibatalkan</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-end fw-semibold">
+                                            {{ t.total_harga|rupiah }}
+                                            {% if t.diskon_nominal > 0 %}
+                                                <small class="d-block text-success">Diskon {{ t.diskon_nominal|rupiah }}</small>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-receipt"></i>
+                        <div class="fw-semibold">Belum ada transaksi</div>
+                        <small>Transaksi penjualan terakhir akan ditampilkan di sini.</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

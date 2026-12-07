@@ -1,0 +1,189 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <h2 class="fw-bold mb-1">Laporan Stok Masuk &amp; Stok Keluar</h2>
+    <p class="text-muted mb-0">Lacak seluruh histori perubahan stok dari penjualan, pembatalan, maupun restok manual.</p>
+</div>
+
+<!-- Ringkasan Mutasi -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card kpi-card h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">Total Stok Masuk</small>
+                    <div class="kpi-value text-success">+{{ summary.total_masuk }} unit</div>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-box-arrow-in-down"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card kpi-card kpi-amber h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">Total Stok Keluar</small>
+                    <div class="kpi-value text-danger">-{{ summary.total_keluar }} unit</div>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-box-arrow-up"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card kpi-card kpi-slate h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted fw-semibold">Total Catatan Mutasi</small>
+                    <div class="kpi-value">{{ summary.total_catatan }}</div>
+                </div>
+                <div class="kpi-icon"><i class="bi bi-journal-text"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Form Catat Mutasi Manual -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-plus-slash-minus text-success me-2"></i>Catat Restok / Penyesuaian
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('stok_mutasi_tambah') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="mutasi_produk">Produk <span class="text-danger">*</span></label>
+                        <select id="mutasi_produk" name="produk_id" class="form-select" required>
+                            <option value="">-- Pilih produk --</option>
+                            {% for p in products %}
+                                <option value="{{ p.id }}">{{ p.kode_produk }} - {{ p.nama_produk }} (stok: {{ p.stok }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold" for="mutasi_tipe">Tipe <span class="text-danger">*</span></label>
+                            <select id="mutasi_tipe" name="tipe" class="form-select" required>
+                                <option value="MASUK">Stok Masuk (+)</option>
+                                <option value="KELUAR">Stok Keluar (-)</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold" for="mutasi_jumlah">Jumlah <span class="text-danger">*</span></label>
+                            <input id="mutasi_jumlah" name="jumlah" type="number" min="1" class="form-control" required placeholder="10">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="mutasi_ref">Referensi (Opsional)</label>
+                        <input id="mutasi_ref" name="referensi" class="form-control" placeholder="Contoh: PO-2026-001">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold" for="mutasi_ket">Keterangan <span class="text-danger">*</span></label>
+                        <textarea id="mutasi_ket" name="keterangan" rows="2" class="form-control" minlength="3" maxlength="150" required placeholder="Contoh: Restok dari supplier PT Kopi Kita"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100">
+                        <i class="bi bi-check-lg me-1"></i> Simpan Mutasi Stok
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Tabel Riwayat Mutasi -->
+    <div class="col-lg-8">
+        <div class="card mb-3">
+            <div class="card-body">
+                <form class="row g-2 align-items-end" method="get" action="{{ url_for('stok_laporan') }}">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Tipe</label>
+                        <select name="tipe" class="form-select form-select-sm">
+                            <option value="">Semua Tipe</option>
+                            <option value="MASUK" {% if tipe == 'MASUK' %}selected{% endif %}>Stok Masuk</option>
+                            <option value="KELUAR" {% if tipe == 'KELUAR' %}selected{% endif %}>Stok Keluar</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold mb-1">Produk</label>
+                        <select name="produk_id" class="form-select form-select-sm">
+                            <option value="">Semua Produk</option>
+                            {% for p in products %}
+                                <option value="{{ p.id }}" {% if selected_produk == p.id|string %}selected{% endif %}>{{ p.nama_produk }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Mulai</label>
+                        <input type="date" name="mulai" value="{{ start }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-semibold mb-1">Sampai</label>
+                        <input type="date" name="sampai" value="{{ end }}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-sm btn-outline-brand">Filter</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Riwayat Pergerakan Stok</div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Waktu</th>
+                            <th>Produk</th>
+                            <th class="text-center">Tipe</th>
+                            <th class="text-center">Jumlah</th>
+                            <th class="text-center">Perubahan</th>
+                            <th>Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in movements %}
+                            <tr>
+                                <td class="small text-nowrap">{{ m.created_at }}</td>
+                                <td>
+                                    <div class="fw-semibold">{{ m.nama_produk }}</div>
+                                    <small class="text-muted">{{ m.kode_produk }}</small>
+                                </td>
+                                <td class="text-center">
+                                    {% if m.tipe == 'MASUK' %}
+                                        <span class="badge badge-soft-success">MASUK</span>
+                                    {% else %}
+                                        <span class="badge badge-soft-danger">KELUAR</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center fw-bold {{ 'text-success' if m.tipe == 'MASUK' else 'text-danger' }}">
+                                    {{ '+' if m.tipe == 'MASUK' else '-' }}{{ m.jumlah }}
+                                </td>
+                                <td class="text-center small text-nowrap">
+                                    {{ m.stok_sebelum }} &rarr; <strong>{{ m.stok_sesudah }}</strong>
+                                </td>
+                                <td class="small">
+                                    <div>{{ m.keterangan }}</div>
+                                    {% if m.referensi %}
+                                        <span class="text-muted">Ref: {{ m.referensi }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="6">
+                                    <div class="empty-state">
+                                        <i class="bi bi-arrow-left-right"></i>
+                                        <div class="fw-semibold">Belum ada data mutasi stok</div>
+                                        <small>Mutasi stok otomatis tercatat saat penjualan, pembatalan, atau restok manual.</small>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

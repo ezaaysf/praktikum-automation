@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h2 class="fw-bold mb-1">Riwayat Transaksi</h2>
+        <p class="text-muted mb-0">Telusuri seluruh transaksi penjualan, cetak laporan, atau ekspor ke Excel.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-outline-secondary"
+           href="{{ url_for('transaksi_cetak', kode=code, mulai=start, sampai=end, status=status) }}">
+            <i class="bi bi-printer me-1"></i> Cetak Laporan
+        </a>
+        <a class="btn btn-success"
+           href="{{ url_for('export_excel', kode=code, mulai=start, sampai=end, status=status) }}">
+            <i class="bi bi-file-earmark-excel me-1"></i> Export Excel (3 Sheet)
+        </a>
+    </div>
+</div>
+
+<!-- Ringkasan Filter Aktif -->
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card kpi-card h-100">
+            <small class="text-muted fw-semibold">Transaksi Selesai</small>
+            <div class="kpi-value">{{ summary.jumlah_selesai or 0 }}</div>
+            <small class="text-muted">Dibatalkan: {{ summary.jumlah_batal or 0 }}</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card kpi-card kpi-amber h-100">
+            <small class="text-muted fw-semibold">Total Pendapatan Sah</small>
+            <div class="kpi-value">{{ summary.total_pendapatan|rupiah }}</div>
+            <small class="text-muted">Sesuai filter aktif</small>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card kpi-card kpi-teal h-100">
+            <small class="text-muted fw-semibold">Total Potongan Diskon</small>
+            <div class="kpi-value">{{ summary.total_diskon|rupiah }}</div>
+            <small class="text-muted">Akumulasi diskon transaksi sah</small>
+        </div>
+    </div>
+</div>
+
+<!-- Form Filter -->
+<div class="card mb-3">
+    <div class="card-body">
+        <form class="row g-2 align-items-end" method="get" action="{{ url_for('transaksi') }}">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Kode Transaksi</label>
+                <input name="kode" value="{{ code }}" class="form-control" placeholder="Cari TRX-...">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">Semua Status</option>
+                    <option value="SELESAI" {% if status == 'SELESAI' %}selected{% endif %}>Selesai</option>
+                    <option value="DIBATALKAN" {% if status == 'DIBATALKAN' %}selected{% endif %}>Dibatalkan</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Tanggal Mulai</label>
+                <input type="date" name="mulai" value="{{ start }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Tanggal Sampai</label>
+                <input type="date" name="sampai" value="{{ end }}" class="form-control">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-brand">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Riwayat -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kode Transaksi</th>
+                    <th>Tanggal</th>
+                    <th class="text-center">Status</th>
+                    <th class="text-end">Diskon</th>
+                    <th class="text-end">Total</th>
+                    <th class="text-end">Bayar</th>
+                    <th class="text-end">Kembalian</th>
+                    <th class="text-end">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                    <tr class="{{ 'opacity-75' if t.status == 'DIBATALKAN' else '' }}">
+                        <td><code class="fw-semibold text-dark">{{ t.kode_transaksi }}</code></td>
+                        <td class="text-nowrap">{{ t.tanggal_transaksi }}</td>
+                        <td class="text-center">
+                            {% if t.status == 'SELESAI' %}
+                                <span class="badge badge-soft-success">Selesai</span>
+                            {% else %}
+                                <span class="badge badge-soft-danger">Dibatalkan</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end text-success">{{ t.diskon_nominal|rupiah }}</td>
+                        <td class="text-end fw-bold">{{ t.total_harga|rupiah }}</td>
+                        <td class="text-end">{{ t.jumlah_bayar|rupiah }}</td>
+                        <td class="text-end">{{ t.kembalian|rupiah }}</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-brand" href="{{ url_for('transaksi_detail', transaction_id=t.id) }}">
+                                Detail
+                            </a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="8">
+                            <div class="empty-state">
+                                <i class="bi bi-receipt"></i>
+                                <div class="fw-semibold">Belum ada transaksi ditemukan</div>
+                                <small>Buat transaksi baru di menu Kasir atau ubah filter tanggal.</small>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

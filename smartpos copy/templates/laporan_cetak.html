@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+    <div>
+        <h2 class="fw-bold mb-1">Pratinjau Cetak Laporan Penjualan</h2>
+        <p class="text-muted mb-0">Halaman ini dioptimalkan untuk pencetakan langsung atau simpan ke PDF.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-light border" href="{{ url_for('transaksi', kode=code, mulai=start, sampai=end, status=status) }}">
+            <i class="bi bi-arrow-left me-1"></i> Kembali
+        </a>
+        <button type="button" class="btn btn-brand" onclick="window.print()">
+            <i class="bi bi-printer me-1"></i> Cetak / Simpan PDF
+        </button>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-4">
+        <!-- Kop Laporan Toko -->
+        <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
+            <div>
+                <h3 class="fw-bold text-success mb-1">{{ store.nama_toko }}</h3>
+                <div class="small text-muted">{{ store.alamat }} · Telp: {{ store.telepon }}</div>
+            </div>
+            <div class="text-end">
+                <div class="fw-bold text-uppercase">Laporan Penjualan</div>
+                <div class="small text-muted">Dicetak: {{ printed_at }}</div>
+                <div class="small text-muted">
+                    Periode:
+                    {{ start if start else 'Awal' }} s/d {{ end if end else 'Sekarang' }}
+                    {% if status %} · Status: {{ status }}{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Ringkasan Angka -->
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 border bg-light">
+                    <small class="text-muted d-block">Transaksi Sah</small>
+                    <strong class="fs-5">{{ summary.jumlah_selesai or 0 }}</strong>
+                    <small class="d-block text-muted">Batal: {{ summary.jumlah_batal or 0 }}</small>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 border bg-light">
+                    <small class="text-muted d-block">Penjualan Bruto</small>
+                    <strong class="fs-5">{{ summary.total_bruto|rupiah }}</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 border bg-light">
+                    <small class="text-muted d-block">Total Diskon</small>
+                    <strong class="fs-5 text-success">{{ summary.total_diskon|rupiah }}</strong>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="p-3 rounded-3 border bg-light">
+                    <small class="text-muted d-block">Pendapatan Bersih</small>
+                    <strong class="fs-5 text-success">{{ summary.total_pendapatan|rupiah }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daftar Transaksi -->
+        <h5 class="fw-bold mb-2">1. Ringkasan Transaksi</h5>
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode Transaksi</th>
+                        <th>Tanggal</th>
+                        <th>Status</th>
+                        <th class="text-end">Subtotal</th>
+                        <th class="text-end">Diskon</th>
+                        <th class="text-end">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ t.kode_transaksi }}</td>
+                            <td>{{ t.tanggal_transaksi }}</td>
+                            <td>{{ t.status }}</td>
+                            <td class="text-end">{{ t.subtotal_awal|rupiah }}</td>
+                            <td class="text-end">{{ t.diskon_nominal|rupiah }}</td>
+                            <td class="text-end fw-semibold">{{ t.total_harga|rupiah }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-3">Tidak ada data transaksi pada periode ini.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Rekap Per Produk -->
+        <h5 class="fw-bold mb-2">2. Rekap Penjualan per Produk (Transaksi Sah)</h5>
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Kode</th>
+                        <th>Nama Produk</th>
+                        <th class="text-center">Qty Terjual</th>
+                        <th class="text-center">Frekuensi</th>
+                        <th class="text-end">Total Omzet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in product_recap %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.kode_produk }}</td>
+                            <td>{{ item.nama_produk }}</td>
+                            <td class="text-center">{{ item.total_qty }}</td>
+                            <td class="text-center">{{ item.jumlah_transaksi }} trx</td>
+                            <td class="text-end fw-semibold">{{ item.total_omzet|rupiah }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">Belum ada rekap produk terjual.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

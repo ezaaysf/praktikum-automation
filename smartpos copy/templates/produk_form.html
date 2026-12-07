@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-3">
+    <h2 class="fw-bold mb-1">{{ 'Edit Produk' if product else 'Tambah Produk Baru' }}</h2>
+    <p class="text-muted mb-0">Lengkapi informasi produk di bawah ini. Harga disimpan dalam satuan Rupiah bulat.</p>
+</div>
+
+<div class="card col-lg-9">
+    <div class="card-body p-4">
+        {% set fd = form_data or product %}
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label fw-semibold" for="kode_produk">Kode Produk <span class="text-danger">*</span></label>
+                    <input id="kode_produk"
+                           name="kode_produk"
+                           class="form-control text-uppercase"
+                           required
+                           minlength="3"
+                           maxlength="20"
+                           pattern="[A-Za-z0-9_-]{3,20}"
+                           placeholder="Contoh: PRD016"
+                           value="{{ product.kode_produk if product else (fd.kode_produk if fd else '') }}"
+                           {% if product %}readonly{% endif %}>
+                    <div class="form-text">3–20 karakter huruf/angka, unik dan tidak bisa diubah setelah disimpan.</div>
+                </div>
+                <div class="col-md-7">
+                    <label class="form-label fw-semibold" for="nama_produk">Nama Produk <span class="text-danger">*</span></label>
+                    <input id="nama_produk"
+                           name="nama_produk"
+                           class="form-control"
+                           required
+                           minlength="2"
+                           maxlength="100"
+                           placeholder="Contoh: Teh Hijau Botol 500ml"
+                           value="{{ fd.nama_produk if fd else '' }}">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="merek">Merek</label>
+                    <input id="merek"
+                           name="merek"
+                           class="form-control"
+                           maxlength="80"
+                           placeholder="Contoh: Nusantara Brew"
+                           value="{{ fd.merek if fd else '' }}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold" for="supplier">Supplier / Pemasok</label>
+                    <input id="supplier"
+                           name="supplier"
+                           class="form-control"
+                           maxlength="80"
+                           placeholder="Contoh: PT Sumber Pangan"
+                           value="{{ fd.supplier if fd else '' }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="kategori_id">Kategori <span class="text-danger">*</span></label>
+                    <select id="kategori_id" name="kategori_id" class="form-select" required>
+                        <option value="">-- Pilih kategori --</option>
+                        {% set selected_cat = (fd.kategori_id|string) if fd and fd.kategori_id is not none else '' %}
+                        {% for c in categories %}
+                            <option value="{{ c.id }}" {% if selected_cat == c.id|string %}selected{% endif %}>{{ c.nama_kategori }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="harga">Harga Satuan (Rp) <span class="text-danger">*</span></label>
+                    <input id="harga"
+                           name="harga"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="form-control"
+                           required
+                           placeholder="15000"
+                           value="{{ fd.harga if fd and fd.harga is not none else '' }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold" for="stok">Stok Tersedia <span class="text-danger">*</span></label>
+                    <input id="stok"
+                           name="stok"
+                           type="number"
+                           min="0"
+                           step="1"
+                           class="form-control"
+                           required
+                           placeholder="25"
+                           value="{{ fd.stok if fd and fd.stok is not none else '' }}">
+                    {% if product %}
+                        <div class="form-text">Perubahan stok otomatis dicatat di Mutasi Stok.</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-save me-1"></i> Simpan Produk
+                </button>
+                <a class="btn btn-light border" href="{{ url_for('produk') }}">Batal</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
